@@ -276,6 +276,7 @@ log_measured_compositor_timing(struct frame *f, uint64_t gpu_end_ns, uint64_t wh
 	UPC_FAKE_LOG_T(
 	    "Got measured compositor timing from compositor pacer"
 	    "\n\tframe_id:                 0x%08" PRIx64 //
+	    "\n\texpected_comp_time_ns:    %" PRIu64     //
 	    "\n\twhen_woke_ns:             %" PRIu64     //
 	    "\n\twhen_submitted_ns:        %" PRIu64     //
 	    "\n\twhen_infoed_ns:           %" PRIu64     //
@@ -283,6 +284,7 @@ log_measured_compositor_timing(struct frame *f, uint64_t gpu_end_ns, uint64_t wh
 	    "\n\tdesired_present_time_ns:  %" PRIu64     //
 	    "\n\tgpu_end_ns:               %" PRIu64,    //
 	    f->frame_id,                                  //
+	    f->predicted_present_time_ns - f->predicted_wake_up_time_ns, // Per-frame compositor budget.
 	    f->when_woke_ns,                              //
 	    f->when_submit_end_ns,                        //
 	    when_infoed_ns,                               //

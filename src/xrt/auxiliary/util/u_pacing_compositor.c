@@ -668,6 +668,7 @@ pc_info(struct u_pacing_compositor *upc,
 	    "Got"
 	    "\n\tframe_id:                 0x%08" PRIx64 //
 	    "\n\twhen_predict_ns:          %" PRIu64     //
+	    "\n\texpected_comp_time_ns:    %" PRIu64     //
 	    "\n\twhen_woke_ns:             %" PRIu64     //
 	    "\n\twhen_submitted_ns:        %" PRIu64     //
 	    "\n\twhen_infoed_ns:           %" PRIu64     //
@@ -679,6 +680,7 @@ pc_info(struct u_pacing_compositor *upc,
 	    "\n\tpresent_margin_ms:        %.2fms",      //
 	    frame_id,                                    //
 	    f->when_predict_ns,                          //
+	    f->current_comp_time_ns,                     //
 	    f->when_woke_ns,                             //
 	    f->when_submitted_ns,                        //
 	    f->when_infoed_ns,                           //

@@ -565,6 +565,12 @@ pa_mark_delivered(struct u_pacing_app *upa, int64_t frame_id, uint64_t when_ns, 
 	f->when.delivered_ns = when_ns;
 	f->display_time_ns = display_time_ns;
 	f->state = U_RT_DELIVERED;
+
+	// One complete line lets the HUD correlate this receipt with the client's
+	// xrEndFrame call interval and converted display time, even with interleaved logs.
+	UPA_LOG_D("HUD_FRAME_SUBMITTED_V1 session_id=%" PRIi64 " app_frame_id=%" PRIi64
+	          " display_time_ns=%" PRIu64 " delivered_ns=%" PRIu64,
+	          pa->session_id, frame_id, display_time_ns, when_ns);
 }
 
 static void
@@ -654,6 +660,12 @@ pa_latched(struct u_pacing_app *upa, int64_t frame_id, uint64_t when_ns, int64_t
 	};
 
 	u_metrics_write_used(&umu);
+
+	// Emit every use, including reuse of an older image. Latching alone does not
+	// prove presentation: the HUD must join system_frame_id to present feedback.
+	UPA_LOG_D("HUD_FRAME_LATCHED_V1 session_id=%" PRIi64 " app_frame_id=%" PRIi64
+	          " system_frame_id=%" PRIi64 " latched_ns=%" PRIu64,
+	          pa->session_id, frame_id, system_frame_id, when_ns);
 }
 
 static void

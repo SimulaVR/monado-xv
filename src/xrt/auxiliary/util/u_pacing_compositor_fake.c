@@ -391,6 +391,11 @@ pc_info(struct u_pacing_compositor *upc,
 	 * The compositor might call this function because it selected the
 	 * fake timing code even tho displaying timing is available.
 	 */
+	if (actual_present_time_ns != 0) {
+		UPC_FAKE_LOG_T("HUD_FRAME_PRESENTED_V1 system_frame_id=%" PRIi64 " actual_present_ns=%" PRIu64
+		               " desired_present_ns=%" PRIu64 " feedback_ns=%" PRIu64,
+		               frame_id, actual_present_time_ns, desired_present_time_ns, when_ns);
+	}
 }
 
 static void

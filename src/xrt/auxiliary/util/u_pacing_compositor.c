@@ -653,6 +653,14 @@ pc_info(struct u_pacing_compositor *upc,
 	f->present_margin_ns = present_margin_ns;
 	f->state = STATE_INFO;
 
+	// Actual presentation feedback, not prediction or GPU completion. Keep this
+	// self-contained so consumers need not assemble an interleaved timing block.
+	if (actual_present_time_ns != 0) {
+		UPC_LOG_T("HUD_FRAME_PRESENTED_V1 system_frame_id=%" PRIi64 " actual_present_ns=%" PRIu64
+		          " desired_present_ns=%" PRIu64 " feedback_ns=%" PRIu64,
+		          frame_id, actual_present_time_ns, desired_present_time_ns, when_ns);
+	}
+
 	uint64_t since_last_frame_ns = 0;
 	if (last != NULL) {
 		since_last_frame_ns = f->desired_present_time_ns - last->desired_present_time_ns;

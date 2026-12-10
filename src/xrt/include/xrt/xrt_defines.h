@@ -20,6 +20,15 @@
 extern "C" {
 #endif
 
+/** Operation on the minimum time budget for an application session. */
+enum xrt_app_floor_op
+{
+	XRT_APP_FLOOR_READ,
+	XRT_APP_FLOOR_SET,
+	XRT_APP_FLOOR_ADJUST,
+	XRT_APP_FLOOR_TOGGLE_DEFAULT,
+};
+
 /*!
  * Internal define for VK_UUID_SIZE and XR_UUID_SIZE_EXT.
  *

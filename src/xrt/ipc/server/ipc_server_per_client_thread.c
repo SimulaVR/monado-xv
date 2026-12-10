@@ -320,10 +320,11 @@ ipc_server_client_destroy_session_and_compositor(volatile struct ipc_client_stat
 		IPC_TRACE(ics->server, "Destroyed compositor semaphore %d.", j);
 	}
 
+	struct xrt_compositor *xc = ics->xc;
+	ics->xc = NULL;
 	os_mutex_unlock(&ics->server->global_state.lock);
 
-	// Cast away volatile.
-	xrt_comp_destroy((struct xrt_compositor **)&ics->xc);
+	xrt_comp_destroy(&xc);
 
 	// Cast away volatile.
 	xrt_session_destroy((struct xrt_session **)&ics->xs);

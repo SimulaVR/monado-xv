@@ -577,6 +577,19 @@ thread_func(void *ptr)
  */
 
 static xrt_result_t
+system_min_app_time_ms(struct xrt_compositor *xc, enum xrt_app_floor_op op, float requested_ms, float *out_ms)
+{
+	struct multi_compositor *mc = multi_compositor(xc);
+	if (mc->upa->min_app_time_ms == NULL) {
+		return XRT_ERROR_NOT_IMPLEMENTED;
+	}
+	os_mutex_lock(&mc->msc->list_and_timing_lock);
+	*out_ms = mc->upa->min_app_time_ms(mc->upa, op, requested_ms);
+	os_mutex_unlock(&mc->msc->list_and_timing_lock);
+	return XRT_SUCCESS;
+}
+
+static xrt_result_t
 system_compositor_set_state(struct xrt_system_compositor *xsc, struct xrt_compositor *xc, bool visible, bool focused)
 {
 	struct multi_system_compositor *msc = multi_system_compositor(xsc);
@@ -744,6 +757,7 @@ comp_multi_create_system_compositor(struct xrt_compositor_native *xcn,
 	struct multi_system_compositor *msc = U_TYPED_CALLOC(struct multi_system_compositor);
 	msc->base.create_native_compositor = system_compositor_create_native_compositor;
 	msc->base.destroy = system_compositor_destroy;
+	msc->xmcc.min_app_time_ms = system_min_app_time_ms;
 	msc->xmcc.set_state = system_compositor_set_state;
 	msc->xmcc.set_z_order = system_compositor_set_z_order;
 	msc->xmcc.set_main_app_visibility = system_compositor_set_main_app_visibility;

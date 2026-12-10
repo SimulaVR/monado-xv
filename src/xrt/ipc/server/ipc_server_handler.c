@@ -10,6 +10,7 @@
  */
 
 #include "util/u_misc.h"
+#include "util/u_debug.h"
 #include "util/u_handles.h"
 #include "util/u_pretty_print.h"
 #include "util/u_visibility_mask.h"
@@ -28,6 +29,8 @@
  * Helper functions.
  *
  */
+
+DEBUG_GET_ONCE_LOG_OPTION(app_pacing_log, "U_PACING_APP_LOG", U_LOGGING_WARN)
 
 static xrt_result_t
 validate_device_id(volatile struct ipc_client_state *ics, int64_t device_id, struct xrt_device **out_device)
@@ -330,7 +333,9 @@ ipc_handle_session_create(volatile struct ipc_client_state *ics,
 	ics->client_state.z_order = xsi->z_order;
 
 	ics->xs = xs;
+	os_mutex_lock(&ics->server->global_state.lock);
 	ics->xc = &xcn->base;
+	os_mutex_unlock(&ics->server->global_state.lock);
 
 	xrt_syscomp_set_state(ics->server->xsysc, ics->xc, ics->client_state.session_visible,
 	                      ics->client_state.session_focused);
@@ -872,6 +877,19 @@ ipc_handle_compositor_predict_frame(volatile struct ipc_client_state *ics,
 	 * to make this client/session active/visible/focused.
 	 */
 	ipc_server_activate_session(ics);
+
+	// Publish the live floor on the same diagnostic stream as the app frame samples.
+	if (debug_get_log_option_app_pacing_log() <= U_LOGGING_DEBUG) {
+		uint64_t now = os_monotonic_get_ns();
+		if (now >= ics->next_pacing_report_ns) {
+			ics->next_pacing_report_ns = now + U_TIME_1S_IN_NS;
+			struct xrt_multi_compositor_control *ctl = ics->server->xsysc->xmcc;
+			float ms;
+			if (ctl && ctl->min_app_time_ms && ctl->min_app_time_ms(ics->xc, XRT_APP_FLOOR_READ, 0, &ms) == XRT_SUCCESS) {
+				U_LOG(U_LOGGING_DEBUG, "HUD_APP_MIN_TIME_V1 pid=%d ms=%.9g", (int)ics->client_state.pid, ms);
+			}
+		}
+	}
 
 	uint64_t gpu_time_ns = 0;
 	return xrt_comp_predict_frame(        //

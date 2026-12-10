@@ -85,6 +85,8 @@ struct ipc_client_state
 	//! Session for this client.
 	struct xrt_session *xs;
 
+	uint64_t next_pacing_report_ns;
+
 	//! Compositor for this client.
 	struct xrt_compositor *xc;
 

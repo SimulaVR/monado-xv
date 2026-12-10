@@ -512,6 +512,19 @@
 		"out": [
 			{"name": "value", "type": "struct xrt_body_joint_set"}
 		]
-	}
+	},
 
+	"system_min_app_time_ms": {
+		"in": [
+			{"name": "id", "type": "uint32_t"},
+			{"name": "requested_ms", "type": "float"},
+			{"name": "relative", "type": "bool"}
+		],
+		"out": [{"name": "actual_ms", "type": "float"}]
+	},
+
+	"system_toggle_min_app_time_ms": {
+		"in": [{"name": "id", "type": "uint32_t"}],
+		"out": [{"name": "actual_ms", "type": "float"}]
+	}
 }

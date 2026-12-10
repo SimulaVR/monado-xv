@@ -32,6 +32,7 @@
 #include "shared/ipc_shmem.h"
 #include "server/ipc_server.h"
 #include "server/ipc_server_interface.h"
+#include "ipc_server_generated.h"
 
 #include <stdlib.h>
 #include <inttypes.h>
@@ -735,6 +736,36 @@ find_client_locked(struct ipc_server *s, uint32_t client_id)
 	IPC_WARN(s, "No client with ID '%u', failing operation.", client_id);
 
 	return NULL;
+}
+
+static xrt_result_t
+client_app_floor(struct ipc_server *s, uint32_t id, enum xrt_app_floor_op op, float requested_ms, float *out_ms)
+{
+	os_mutex_lock(&s->global_state.lock);
+	volatile struct ipc_client_state *target = find_client_locked(s, id);
+	xrt_result_t ret = XRT_ERROR_IPC_SESSION_NOT_CREATED;
+	if (target && target->xc && s->xsysc && s->xsysc->xmcc && s->xsysc->xmcc->min_app_time_ms) {
+		ret = s->xsysc->xmcc->min_app_time_ms(target->xc, op, requested_ms, out_ms);
+	}
+	os_mutex_unlock(&s->global_state.lock);
+	return ret;
+}
+
+xrt_result_t
+ipc_handle_system_min_app_time_ms(volatile struct ipc_client_state *caller, uint32_t id, float requested_ms, bool relative, float *out_ms)
+{
+	if (relative ? !(requested_ms >= -120 && requested_ms <= 120)
+	             : (requested_ms != 0 && !(requested_ms >= 1 && requested_ms <= 120))) {
+		return XRT_ERROR_IPC_FAILURE;
+	}
+	enum xrt_app_floor_op op = relative ? XRT_APP_FLOOR_ADJUST : (requested_ms ? XRT_APP_FLOOR_SET : XRT_APP_FLOOR_READ);
+	return client_app_floor(caller->server, id, op, requested_ms, out_ms);
+}
+
+xrt_result_t
+ipc_handle_system_toggle_min_app_time_ms(volatile struct ipc_client_state *caller, uint32_t id, float *out_ms)
+{
+	return client_app_floor(caller->server, id, XRT_APP_FLOOR_TOGGLE_DEFAULT, 0, out_ms);
 }
 
 static xrt_result_t

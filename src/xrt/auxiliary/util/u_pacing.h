@@ -346,6 +346,9 @@ u_pc_destroy(struct u_pacing_compositor **upc_ptr)
  */
 struct u_pacing_app
 {
+	/* Caller serializes with predict. */
+	float (*min_app_time_ms)(struct u_pacing_app *, enum xrt_app_floor_op op, float ms);
+
 	/*!
 	 * Predict when the client's next rendered frame will be displayed; when the
 	 * client should be woken up from sleeping; and its display period.

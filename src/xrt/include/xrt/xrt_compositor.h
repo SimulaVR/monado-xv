@@ -2347,6 +2347,9 @@ struct xrt_system_compositor;
  */
 struct xrt_multi_compositor_control
 {
+	/* Read or change the live per-session scheduling floor. */
+	xrt_result_t (*min_app_time_ms)(struct xrt_compositor *xc, enum xrt_app_floor_op op, float requested_ms, float *out_ms);
+
 	/*!
 	 * Sets the state of the compositor, generating any events to the client
 	 * if the state is actually changed. Input focus is enforced/handled by

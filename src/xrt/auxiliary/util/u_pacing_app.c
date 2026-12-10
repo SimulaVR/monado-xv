@@ -18,6 +18,7 @@
 #include "util/u_logging.h"
 #include "util/u_trace_marker.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <assert.h>
 #include <inttypes.h>
@@ -224,6 +225,26 @@ static uint64_t
 min_period(const struct pacing_app *pa)
 {
 	return pa->last_input.predicted_display_period_ns;
+}
+
+static float
+pa_min_app_time_ms(struct u_pacing_app *upa, enum xrt_app_floor_op op, float requested_ms)
+{
+	struct pacing_app *pa = pacing_app(upa);
+	struct u_var_draggable_f32 *floor = &pa->min_app_time_ms;
+	switch (op) {
+	case XRT_APP_FLOOR_READ: break;
+	case XRT_APP_FLOOR_SET: floor->val = requested_ms; break;
+	case XRT_APP_FLOOR_ADJUST:
+		floor->val = fminf(floor->max, fmaxf(floor->min, floor->val + requested_ms));
+		break;
+	case XRT_APP_FLOOR_TOGGLE_DEFAULT: {
+		float startup = debug_get_float_option_min_app_time_ms();
+		floor->val = floor->val == startup ? 1.0f : startup;
+		break;
+	}
+	}
+	return floor->val;
 }
 
 static uint64_t
@@ -713,6 +734,7 @@ static xrt_result_t
 pa_create(int64_t session_id, struct u_pacing_app **out_upa)
 {
 	struct pacing_app *pa = U_TYPED_CALLOC(struct pacing_app);
+	pa->base.min_app_time_ms = pa_min_app_time_ms;
 	pa->base.predict = pa_predict;
 	pa->base.mark_point = pa_mark_point;
 	pa->base.mark_discarded = pa_mark_discarded;
